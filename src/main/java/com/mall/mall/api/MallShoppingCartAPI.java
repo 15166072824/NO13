@@ -42,7 +42,7 @@ private com.mall.mall.service.MallShoppingCartService MallShoppingCartService;
 
     @GetMapping("/shop-cart/page")
     @ApiOperation(value = "购物车列表(每页默认5条)", notes = "传参为页码")
-    public Result<PageResult<List<MallShoppingCartItemVO>>> cartItemPageList(Integer pageNumber, @TokenToMallUser MallUser loginMallUser) {
+    public Result<PageResult<List<MallShoppingCartItemVO>>> cartItemPageList(@RequestParam(value = "pageNumber", required = false) Integer pageNumber, @TokenToMallUser MallUser loginMallUser) {
         Map params = new HashMap(4);
         if (pageNumber == null || pageNumber < 1) {
             pageNumber = 1;
@@ -109,7 +109,7 @@ private com.mall.mall.service.MallShoppingCartService MallShoppingCartService;
 
     @GetMapping("/shop-cart/settle")
     @ApiOperation(value = "根据购物项id数组查询购物项明细", notes = "确认订单页面使用")
-    public Result<List<MallShoppingCartItemVO>> toSettle(Long[] cartItemIds, @TokenToMallUser MallUser loginMallUser) {
+    public Result<List<MallShoppingCartItemVO>> toSettle(@RequestParam("cartItemIds") Long[] cartItemIds, @TokenToMallUser MallUser loginMallUser) {
         if (cartItemIds.length < 1) {
             MallException.fail("参数异常");
         }
