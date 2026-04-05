@@ -8,6 +8,7 @@
 
 package com.mall.mall.service.impl;
 
+import com.mall.mall.api.vo.*;
 import com.mall.mall.api.vo.MallOrderDetailVO;
 import com.mall.mall.api.vo.MallOrderItemVO;
 import com.mall.mall.api.vo.MallOrderListVO;
@@ -25,6 +26,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -234,6 +238,57 @@ public class MallOrderServiceImpl implements MallOrderService {
         }
        MallException.fail(ServiceResultEnum.SHOPPING_ITEM_ERROR.getResult());
         return ServiceResultEnum.SHOPPING_ITEM_ERROR.getResult();
+    }
+
+    @Override
+    public OrderStatisticsVO getOrderStatistics() {
+        OrderStatisticsVO statistics = new OrderStatisticsVO();
+        statistics.setTotalOrders(MallOrderMapper.getTotalOrderCount());
+        statistics.setTotalPaidOrders(MallOrderMapper.getPaidOrderCount());
+        statistics.setTotalUnpaidOrders(MallOrderMapper.getUnpaidOrderCount());
+        statistics.setTotalCompletedOrders(MallOrderMapper.getCompletedOrderCount());
+        statistics.setTotalCancelledOrders(MallOrderMapper.getCancelledOrderCount());
+        statistics.setTotalAmount(MallOrderMapper.getTotalAmount());
+        statistics.setPaidAmount(MallOrderMapper.getPaidAmount());
+        
+        if (statistics.getTotalOrders() != null && statistics.getTotalOrders() > 0) {
+            statistics.setAvgOrderAmount(statistics.getTotalAmount().divide(new BigDecimal(statistics.getTotalOrders()), 2, RoundingMode.HALF_UP));
+        }
+        if (statistics.getTotalPaidOrders() != null && statistics.getTotalPaidOrders() > 0) {
+            statistics.setAvgPaidOrderAmount(statistics.getPaidAmount().divide(new BigDecimal(statistics.getTotalPaidOrders()), 2, RoundingMode.HALF_UP));
+        }
+        return statistics;
+    }
+
+    @Override
+    public List<TimeSegmentStatisticsVO> getTimeSegmentStatistics(String timeType) {
+        return MallOrderMapper.getTimeSegmentStatistics(timeType);
+    }
+
+    @Override
+    public List<AbnormalOrderVO> getAbnormalOrders() {
+        return MallOrderMapper.getAbnormalOrders();
+    }
+
+    @Override
+    public List<UserSegmentStatisticsVO> getUserSegmentStatistics() {
+        return MallOrderMapper.getUserSegmentStatistics();
+    }
+
+    @Override
+    public List<AmountTrendVO> getAmountTrend(String periodType) {
+        return MallOrderMapper.getAmountTrend(periodType);
+    }
+
+    @Override
+    public AggregateReportVO getAggregateReport() {
+        AggregateReportVO report = new AggregateReportVO();
+        report.setOverview(getOrderStatistics());
+        report.setTimeSegmentData(getTimeSegmentStatistics("day"));
+        report.setAbnormalOrders(getAbnormalOrders());
+        report.setUserSegmentData(getUserSegmentStatistics());
+        report.setAmountTrendData(getAmountTrend("month"));
+        return report;
     }
 }
 

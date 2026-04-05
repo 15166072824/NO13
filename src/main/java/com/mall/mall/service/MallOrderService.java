@@ -8,6 +8,7 @@
 
 package com.mall.mall.service;
 
+import com.mall.mall.api.vo.*;
 import com.mall.mall.api.vo.MallOrderDetailVO;
 import com.mall.mall.api.vo.MallShoppingCartItemVO;
 import com.mall.mall.entity.MallUser;
@@ -33,6 +34,18 @@ public interface MallOrderService {
     String paySuccess(String orderNo, int payType);
 
     String saveOrder(MallUser loginMallUser, MallUserAddress address, List<MallShoppingCartItemVO> itemsForSave);
+
+    OrderStatisticsVO getOrderStatistics();
+
+    List<TimeSegmentStatisticsVO> getTimeSegmentStatistics(String timeType);
+
+    List<AbnormalOrderVO> getAbnormalOrders();
+
+    List<UserSegmentStatisticsVO> getUserSegmentStatistics();
+
+    List<AmountTrendVO> getAmountTrend(String periodType);
+
+    AggregateReportVO getAggregateReport();
 }
 
 
