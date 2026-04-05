@@ -9,6 +9,7 @@
 package com.mall.mall.api;
 
 import com.mall.mall.api.param.SaveOrderParam;
+import com.mall.mall.api.vo.*;
 import com.mall.mall.api.vo.MallOrderDetailVO;
 import com.mall.mall.api.vo.MallOrderListVO;
 import com.mall.mall.api.vo.MallShoppingCartItemVO;
@@ -138,6 +139,44 @@ public class MallOrderAPI {
         } else {
             return ResultGenerator.genFailResult(payResult);
         }
+    }
+
+    @GetMapping("/order/statistics")
+    @ApiOperation(value = "订单统计数据接口", notes = "获取订单多维度统计数据")
+    public Result<OrderStatisticsVO> getOrderStatistics() {
+        return ResultGenerator.genSuccessResult(MallOrderService.getOrderStatistics());
+    }
+
+    @GetMapping("/order/time-segment")
+    @ApiOperation(value = "时间分片统计接口", notes = "按时间维度统计订单数据")
+    public Result<List<TimeSegmentStatisticsVO>> getTimeSegmentStatistics(
+            @ApiParam(value = "时间类型: day/week/month") @RequestParam(defaultValue = "day") String timeType) {
+        return ResultGenerator.genSuccessResult(MallOrderService.getTimeSegmentStatistics(timeType));
+    }
+
+    @GetMapping("/order/abnormal")
+    @ApiOperation(value = "异常订单检测接口", notes = "获取异常订单列表")
+    public Result<List<AbnormalOrderVO>> getAbnormalOrders() {
+        return ResultGenerator.genSuccessResult(MallOrderService.getAbnormalOrders());
+    }
+
+    @GetMapping("/order/user-segment")
+    @ApiOperation(value = "用户分层统计接口", notes = "按用户价值分层统计订单数据")
+    public Result<List<UserSegmentStatisticsVO>> getUserSegmentStatistics() {
+        return ResultGenerator.genSuccessResult(MallOrderService.getUserSegmentStatistics());
+    }
+
+    @GetMapping("/order/amount-trend")
+    @ApiOperation(value = "交易金额趋势接口", notes = "获取交易金额趋势数据")
+    public Result<List<AmountTrendVO>> getAmountTrend(
+            @ApiParam(value = "周期类型: month/quarter/year") @RequestParam(defaultValue = "month") String periodType) {
+        return ResultGenerator.genSuccessResult(MallOrderService.getAmountTrend(periodType));
+    }
+
+    @GetMapping("/order/aggregate-report")
+    @ApiOperation(value = "聚合报表接口", notes = "获取完整的订单数据分析报表")
+    public Result<AggregateReportVO> getAggregateReport() {
+        return ResultGenerator.genSuccessResult(MallOrderService.getAggregateReport());
     }
 
 }
